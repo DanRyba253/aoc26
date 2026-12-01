@@ -4,16 +4,16 @@ import "core:os"
 import "core:fmt"
 import "core:terminal/ansi"
 
-pick :: proc(options: []string, header: string) -> (selected: string, ok: bool) {
+pick :: proc(options: []string, header: string) -> (selected_idx: int, ok: bool) {
     if len(options) == 0 {
-        return "", false
+        return selected_idx, false
     }
     if len(options) == 1 {
-        return options[0], true
+        return selected_idx, true
     }
 
     if !enter_raw_mode() {
-        return "", false
+        return selected_idx, false
     }
     hide_cursor()
     defer {
@@ -21,7 +21,6 @@ pick :: proc(options: []string, header: string) -> (selected: string, ok: bool) 
         show_cursor()
     }
 
-    selected_idx := 0
     lines_drawn := draw_menu(options, header, selected_idx)
     defer {
         for _ in 0..<lines_drawn - 1 {
@@ -35,10 +34,10 @@ pick :: proc(options: []string, header: string) -> (selected: string, ok: bool) 
     handle_input: for {
         n, err := os.read(os.stdin, buf[:])
         if err != nil || n == 0 || n == 1 && buf[0] == '\e' {
-            return "", false
+            return selected_idx, false
         }
         if n == 1 && buf[0] == '\r' {
-            return options[selected_idx], true
+            return selected_idx, true
         }
         if n == 3 && buf[0] == '\e' && buf[1] == '[' {
             switch buf[2] {
@@ -53,7 +52,7 @@ pick :: proc(options: []string, header: string) -> (selected: string, ok: bool) 
             lines_drawn = draw_menu(options, header, selected_idx)
         }
     }
-    return "", false
+    return selected_idx, false
 }
 
 draw_menu :: proc(options: []string, header: string, selected_idx: int) -> (lines_drawn: int) {

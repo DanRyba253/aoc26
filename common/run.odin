@@ -34,18 +34,12 @@ run :: proc(part1, part2: Part, $dir: string) {
         append(&txt_files_base, filepath.base(txt_file))
     }
 
-    input_file_base, input_ok := pick(txt_files_base[:], "Choose input file:")
+    input_file_idx, input_ok := pick(txt_files_base[:], "Choose input file:")
     if !input_ok {
         return
     }
 
-    input_file, input_file_err := filepath.join({ dir, input_file_base }, context.allocator)
-    if input_file_err != nil {
-        fmt.eprintfln("Error: %v", input_file_err)
-        return
-    }
-
-    input, input_err := os.read_entire_file(input_file, context.allocator)
+    input, input_err := os.read_entire_file(txt_files[input_file_idx], context.allocator)
     if input_err != nil {
         fmt.eprintfln("Error: %v", input_err)
         return
@@ -57,10 +51,10 @@ run :: proc(part1, part2: Part, $dir: string) {
     }
 
     result: i128
-    if part == "Part 1" {
+    if part == 0 {
         result = part1(string(input))
     }
-    if part == "Part 2" {
+    if part == 1 {
         result = part2(string(input))
     }
     fmt.printfln("Result: %v", result)
