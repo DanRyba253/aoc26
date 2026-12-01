@@ -6,7 +6,7 @@ import "core:path/filepath"
 
 Part :: #type proc(input: string) -> i128
 
-run :: proc(part1: Part, part2: Part, $dir: string) {
+run :: proc(part1, part2: Part, $dir: string) {
     txt_files, txt_err := filepath.glob(dir + "*.txt")
     if txt_err != nil {
         fmt.eprintfln("Error: %v", txt_err)
