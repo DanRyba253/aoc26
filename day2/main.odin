@@ -5,7 +5,7 @@ import "core:strings"
 import "../common"
 
 main :: proc() {
-    common.run(part1, part1, #directory)
+    common.run(part1, part2, #directory)
 }
 
 part1 :: proc(input: string) -> i128 {
