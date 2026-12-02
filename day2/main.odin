@@ -1,36 +1,53 @@
 package day2
 
+import "core:simd"
 import "core:strings"
 import "../common"
 
 main :: proc() {
-    common.run(part1, part2, #directory)
+    common.run(part1, part1, #directory)
 }
 
 part1 :: proc(input: string) -> i128 {
-    steps := [?]int{5, 4, 3, 2, 1, 6, 5, 4, 3, 2, 1}
-    dist := 0
-    for c in input {
-        offset: int
+    input := transmute([]i8)(strings.trim_right_space(input))
+    for &c in input {
         switch c {
         case 'r':
-            offset = 5
+            c = 0
         case 'o':
-            offset = 4
+            c = 1
         case 'y':
-            offset = 3
+            c = 2
         case 'g':
-            offset = 2
+            c = 3
         case 'b':
-            offset = 1
+            c = 4
         case 'v':
-            offset = 0
-        case:
-            continue
+            c = 5
         }
-        dist += steps[(dist %% 6) + offset]
     }
-    return i128(dist)
+    sum: i128 = 0
+    first: i8 = 0
+    for len(input) >= 16 {
+        bs := simd.from_slice(#simd[16]i8, input[:16])
+        temp := simd.replace(bs, 15, first)
+        first = simd.extract(bs, 15)
+        as := simd.lanes_rotate_right(temp, 1)
+        diff := bs - as
+        mask := simd.lanes_le(diff, 0)
+        steps := simd.select(mask, diff + 6, diff)
+        sum += i128(simd.reduce_add_ordered(steps))
+        input = input[16:]
+    }
+    for c in input {
+        diff := c - first
+        first = c
+        if diff <= 0 {
+            diff += 6
+        }
+        sum += i128(diff)
+    }
+    return sum
 }
 
 part2 :: proc(input: string) -> i128 {
