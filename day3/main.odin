@@ -54,34 +54,33 @@ part2 :: proc(input_text: string) -> i128 {
         width = input_width,
         height = input_height
     }
-
-    for x0 in 0..<input_width - 1 {
-        for y0 in 0..<input_height - 1 {
-            r0 := [2]int{x0, y0}
-            if !tree_at(input, r0) {
-                continue
-            }
-            
-            for x1 in x0 + 1..<input_width {
-                for y1 in y0..<input_height {
-                    r1 := [2]int{x1, y1}
-                    if !tree_at(input, r1) {
-                        continue
-                    }
-                    v1 := r1 - r0
-                    v2 := [2]int{-v1.y, v1.x}
-                    r2 := r0 + v2
-                    if !tree_at(input, r2) {
-                        continue
-                    }
-                    r3 := r2 + v1
-                    if !tree_at(input, r3) {
-                        continue
-                    }
-                    squares += 1
-                }
+    trees := make([dynamic][2]int)
+    for y in 0..<input_height {
+        for x in 0..<input_width {
+            if tree_at(input, {x, y}) {
+                append(&trees, {x, y})
             }
         } 
+    }
+    for i in 0..<len(trees) {
+        for j in i + 1..<len(trees) {
+            r0 := trees[i]
+            r1 := trees[j]
+            if r1.x <= r0.x {
+                continue
+            }
+            v1 := r1 - r0
+            v2 := [2]int{-v1.y, v1.x}
+            r2 := r0 + v2
+            if !tree_at(input, r2) {
+                continue
+            }
+            r3 := r1 + v2
+            if !tree_at(input, r3) {
+                continue 
+            }
+            squares += 1
+        }
     }
     return i128(squares)
 }
