@@ -1,7 +1,6 @@
 package day3
 
 import "core:strings"
-import "core:fmt"
 import "../common"
 
 main :: proc() {
