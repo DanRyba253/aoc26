@@ -53,7 +53,7 @@ part1 :: proc(input: string) -> i128 {
 part2 :: proc(input: string) -> i128 {
     input := strings.trim_space(input)
     loss := 0
-    for c, i in "vbgyo" {
+    for c, i in "oygbv" {
         if strings.index_rune(input, c) != -1 {
             loss = 5 - i 
             break
