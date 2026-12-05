@@ -1,8 +1,6 @@
 package day5
 
 import "core:slice"
-import "core:fmt"
-import "core:strings"
 import "../common"
 
 main :: proc() {
@@ -10,16 +8,7 @@ main :: proc() {
 }
 
 part1 :: proc(input: string) -> i128 {
-    buttons := make([dynamic]Button)
-    input := strings.trim_space(input)
-    for button_text in strings.split_iterator(&input, " ") {
-        btn, btn_ok := parse_button(button_text)
-        if !btn_ok {
-            fmt.eprintfln("Failed to parse button from string: %s", button_text)
-            return -1
-        }
-        append(&buttons, btn)
-    }
+    buttons := parse_buttons(input)
     
     reachable_numbers := make(map[int]struct{})
 
@@ -48,18 +37,10 @@ part1 :: proc(input: string) -> i128 {
 }
 
 part2 :: proc(input: string) -> i128 {
-    buttons := make([dynamic]Button)
-    input := strings.trim_space(input)
-    for button_text in strings.split_iterator(&input, " ") {
-        btn, btn_ok := parse_button(button_text)
-        if !btn_ok {
-            fmt.eprintfln("Failed to parse button from string: %s", button_text)
-            return -1
-        }
-        append(&buttons, btn)
-    }
+    buttons := parse_buttons(input)
     
     reached_numbers := [10000]bool{ 0 = true, 1..<10000 = false }
+
     for {
         newly_reached_numbers: [10000]bool
         for reached, number in reached_numbers {

@@ -1,5 +1,8 @@
 package day5
 
+import "core:strings"
+import "core:fmt"
+
 Button_Type :: enum {
     Append,
     Mult,
@@ -77,6 +80,20 @@ parse_button :: proc(button_text: string) -> (btn: Button, ok: bool) {
         return
     }
     
+    return
+}
+
+parse_buttons :: proc(input: string) -> (buttons: [dynamic]Button) {
+    buttons = make([dynamic]Button)
+    input := strings.trim_space(input)
+    for button_text in strings.split_iterator(&input, " ") {
+        btn, btn_ok := parse_button(button_text)
+        if !btn_ok {
+            fmt.eprintfln("Failed to parse button from string: %s", button_text)
+            continue
+        }
+        append(&buttons, btn)
+    }
     return
 }
 
