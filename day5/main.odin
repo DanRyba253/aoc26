@@ -1,6 +1,5 @@
 package day5
 
-import "core:slice"
 import "../common"
 
 main :: proc() {
@@ -9,62 +8,60 @@ main :: proc() {
 
 part1 :: proc(input: string) -> i128 {
     buttons := parse_buttons(input)
-    
-    reachable_numbers := make(map[int]struct{})
-
-    it1 := Comb_Iterator(1){ count = len(buttons) }
-    for comb in iterate_combs(&it1) {
-        new_number := press_buttons(0, buttons[:], comb)
-        reachable_numbers[new_number] = {}
-    }
-    it2 := Comb_Iterator(2){ count = len(buttons) }
-    for comb in iterate_combs(&it2) {
-        new_number := press_buttons(0, buttons[:], comb)
-        reachable_numbers[new_number] = {}
-    }
-    it3 := Comb_Iterator(3){ count = len(buttons) }
-    for comb in iterate_combs(&it3) {
-        new_number := press_buttons(0, buttons[:], comb)
-        reachable_numbers[new_number] = {}
-    }
-
+    reached_numbers: [10000]bool
+    reached_numbers[0] = true
+    buf1, buf2: [dynamic; 10000]int
+    numbers_to_visit := &buf1
+    append(numbers_to_visit, 0)
+    new_numbers := &buf2
     sum := 0
-    for number in reachable_numbers {
-        sum += number
+
+    for _ in 0..<3 {
+        resize(new_numbers, 0)
+        for number in numbers_to_visit {
+            for button in buttons {
+                new_number := press_button(number, button)
+                if new_number <= 9999 && !reached_numbers[new_number] {
+                   reached_numbers[new_number] = true
+                   sum += new_number
+                   append(new_numbers, new_number)
+                }
+            }
+        }
+        temp := new_numbers
+        new_numbers = numbers_to_visit
+        numbers_to_visit = temp
     }
-    
+
     return i128(sum)
 }
 
 part2 :: proc(input: string) -> i128 {
     buttons := parse_buttons(input)
-    
-    reached_numbers := [10000]bool{ 0 = true, 1..<10000 = false }
-
-    for {
-        newly_reached_numbers: [10000]bool
-        for reached, number in reached_numbers {
-            if !reached {
-                continue
-            }
-            for button in buttons {
-                new_number := press_button_4digits(number, button)
-                newly_reached_numbers[new_number] = true
-            }
-        }
-        new_numbers := newly_reached_numbers & (~reached_numbers)
-        if slice.all_of(new_numbers[:], false) {
-            break
-        }
-        reached_numbers |= new_numbers
-    }
-
+    reached_numbers: [10000]bool
+    reached_numbers[0] = true
+    buf1, buf2: [dynamic; 10000]int
+    numbers_to_visit := &buf1
+    append(numbers_to_visit, 0)
+    new_numbers := &buf2
     sum := 0
-    for reached, number in reached_numbers {
-        if !reached {
-            continue
+
+    for len(numbers_to_visit) > 0 {
+        resize(new_numbers, 0)
+        for number in numbers_to_visit {
+            for button in buttons {
+                new_number := press_button(number, button)
+                if new_number <= 9999 && !reached_numbers[new_number] {
+                   reached_numbers[new_number] = true
+                   sum += new_number
+                   append(new_numbers, new_number)
+                }
+            }
         }
-        sum += number
+        temp := new_numbers
+        new_numbers = numbers_to_visit
+        numbers_to_visit = temp
     }
+
     return i128(sum)
 }

@@ -141,11 +141,3 @@ press_buttons :: proc(old: int, buttons: []Button, comb: []int) -> (new: int) {
     }
     return
 }
-
-press_button_4digits :: proc(old: int, btn: Button) -> (new: int) {
-    new = press_button(old, btn)
-    if new > 9999 {
-        new = old
-    }
-    return
-}
