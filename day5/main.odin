@@ -1,12 +1,13 @@
 package day5
 
+import "core:fmt"
 import "../common"
 
 main :: proc() {
     common.run(part1, part2, #directory)
 }
 
-part1 :: proc(input: string) -> i128 {
+part1 :: proc(input: string) {
     buttons := parse_buttons(input)
     reached_numbers: [10000]bool
     reached_numbers[0] = true
@@ -33,10 +34,10 @@ part1 :: proc(input: string) -> i128 {
         numbers_to_visit = temp
     }
 
-    return i128(sum)
+    fmt.println(sum)
 }
 
-part2 :: proc(input: string) -> i128 {
+part2 :: proc(input: string) {
     buttons := parse_buttons(input)
     reached_numbers: [10000]bool
     reached_numbers[0] = true
@@ -63,5 +64,5 @@ part2 :: proc(input: string) -> i128 {
         numbers_to_visit = temp
     }
 
-    return i128(sum)
+    fmt.println(sum)
 }

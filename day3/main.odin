@@ -1,13 +1,14 @@
 package day3
 
 import "core:strings"
+import "core:fmt"
 import "../common"
 
 main :: proc() {
     common.run(part1, part2, #directory)
 }
 
-part1 :: proc(input: string) -> i128 {
+part1 :: proc(input: string) {
     squares := 0
     input_width := strings.index_byte(input, '\n')
     input_height := len(input) / (input_width + 1)
@@ -28,7 +29,7 @@ part1 :: proc(input: string) -> i128 {
             }
         }
     }
-    return i128(squares)
+    fmt.println(squares)
 }
 
 Input :: struct {
@@ -45,7 +46,7 @@ tree_at :: proc(input: Input, v: [2]int) -> bool {
            input.text[v.y * (input.width + 1) + v.x] == '#'
 }
 
-part2 :: proc(input_text: string) -> i128 {
+part2 :: proc(input_text: string) {
     squares := 0
     input_width := strings.index_byte(input_text, '\n')
     input_height := len(input_text) / (input_width + 1)
@@ -82,7 +83,7 @@ part2 :: proc(input_text: string) -> i128 {
             squares += 1
         }
     }
-    return i128(squares)
+    fmt.println(squares)
 }
 
 

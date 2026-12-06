@@ -4,9 +4,25 @@ import "core:os"
 import "core:fmt"
 import "core:path/filepath"
 
-Part :: #type proc(input: string) -> i128
+Part :: #type proc(input: string)
+
+TIMING :: #config(TIMING, false)
+PART :: #config(PART, 1)
+INPUT :: #config(INPUT, "input.txt")
 
 run :: proc(part1, part2: Part, $dir: string) {
+    when TIMING {
+        loaded_input := string(#load(dir+INPUT))
+        when PART == 1 {
+            part1(loaded_input)
+        } else when PART == 2 {
+            part2(loaded_input)
+        } else {
+            fmt.eprintfln("Timing mode error: PART=%d", PART)
+        }
+        return
+    }
+
     txt_files, txt_err := filepath.glob(dir + "*.txt")
     if txt_err != nil {
         fmt.eprintfln("Error: %v", txt_err)
@@ -50,12 +66,10 @@ run :: proc(part1, part2: Part, $dir: string) {
         return
     }
 
-    result: i128
     if part == 0 {
-        result = part1(string(input))
+        part1(string(input))
     }
     if part == 1 {
-        result = part2(string(input))
+        part2(string(input))
     }
-    fmt.printfln("Result: %v", result)
 }

@@ -30,20 +30,20 @@ value_descending :: proc(a, b: slice.Map_Entry(int, int)) -> bool {
     return b.value < a.value
 }
 
-part1 :: proc(input: string) -> i128 {
+part1 :: proc(input: string) {
     id_counts := get_id_counts(input)
     slice.sort_by(id_counts, value_descending)
-    return i128(id_counts[0].key * id_counts[1].key * id_counts[2].key)
+    fmt.println(id_counts[0].key * id_counts[1].key * id_counts[2].key)
 }
 
 value_ascending :: proc(a, b: slice.Map_Entry(int, int)) -> bool {
     return a.value < b.value
 }
 
-part2 :: proc(input: string) -> i128 {
+part2 :: proc(input: string) {
     id_counts := get_id_counts(input)
     slice.sort_by(id_counts, value_ascending)
-    return i128(id_counts[0].key * id_counts[1].key * id_counts[2].key)
+    fmt.println(id_counts[0].key * id_counts[1].key * id_counts[2].key)
 }
 
 

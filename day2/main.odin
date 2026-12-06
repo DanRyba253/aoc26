@@ -1,5 +1,6 @@
 package day2
 
+import "core:fmt"
 import "core:simd"
 import "core:strings"
 import "../common"
@@ -8,7 +9,7 @@ main :: proc() {
     common.run(part1, part2, #directory)
 }
 
-part1 :: proc(input: string) -> i128 {
+part1 :: proc(input: string) {
     input := transmute([]i8)(strings.trim_right_space(input))
     for &c in input {
         switch c {
@@ -26,7 +27,7 @@ part1 :: proc(input: string) -> i128 {
             c = 5
         }
     }
-    sum: i128 = 0
+    sum: int = 0
     first: i8 = 0
     for len(input) >= 16 {
         bs := simd.from_slice(#simd[16]i8, input[:16])
@@ -36,7 +37,7 @@ part1 :: proc(input: string) -> i128 {
         diff := bs - as
         mask := simd.lanes_le(diff, 0)
         steps := simd.select(mask, diff + 6, diff)
-        sum += i128(simd.reduce_add_ordered(steps))
+        sum += int(simd.reduce_add_ordered(steps))
         input = input[16:]
     }
     for c in input {
@@ -45,12 +46,12 @@ part1 :: proc(input: string) -> i128 {
         if diff <= 0 {
             diff += 6
         }
-        sum += i128(diff)
+        sum += int(diff)
     }
-    return sum
+    fmt.println(sum)
 }
 
-part2 :: proc(input: string) -> i128 {
+part2 :: proc(input: string) {
     input := strings.trim_space(input)
     loss := 0
     for c, i in "oygbv" {
@@ -59,7 +60,7 @@ part2 :: proc(input: string) -> i128 {
             break
         }
     }
-    return i128(6 * len(input) - loss)
+    fmt.println(6 * len(input) - loss)
 }
 
 

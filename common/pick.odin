@@ -62,7 +62,7 @@ draw_menu :: proc(options: []string, header: string, selected_idx: int) -> (line
 
     if header != "" {
         set_color(99)
-        fmt.println(header)
+        fmt.eprintln(header)
         reset_color()
         lines_drawn += 1
     }
@@ -72,26 +72,26 @@ draw_menu :: proc(options: []string, header: string, selected_idx: int) -> (line
         if i == selected_idx {
             set_color(212)
         }
-        fmt.printfln("%c %s", cursor, option)
+        fmt.eprintfln("%c %s", cursor, option)
         if i == selected_idx {
             reset_color()
         }
         lines_drawn += 1
     }
 
-    fmt.println()
+    fmt.eprintln()
     set_color(241)
-    fmt.print("↓↑ ")
+    fmt.eprint("↓↑ ")
     set_color(239)
-    fmt.print("navigate • ")
+    fmt.eprint("navigate • ")
     set_color(241)
-    fmt.print("enter ")
+    fmt.eprint("enter ")
     set_color(239)
-    fmt.print("submit • ")
+    fmt.eprint("submit • ")
     set_color(241)
-    fmt.print("escape ")
+    fmt.eprint("escape ")
     set_color(239)
-    fmt.print("cancel")
+    fmt.eprint("cancel")
     reset_color()
     lines_drawn += 2
 
@@ -99,25 +99,25 @@ draw_menu :: proc(options: []string, header: string, selected_idx: int) -> (line
 }
 
 move_cursor_up :: proc(lines: int) {
-    fmt.printf(ansi.CSI + "%d" + ansi.CPL, lines)
+    fmt.eprintf(ansi.CSI + "%d" + ansi.CPL, lines)
 }
 
 clear_line :: proc() {
-    fmt.print(ansi.CSI + "2" + ansi.EL)
+    fmt.eprint(ansi.CSI + "2" + ansi.EL)
 }
 
 set_color :: proc(color_code: int) {
-    fmt.printf(ansi.CSI + ansi.FG_COLOR_8_BIT + ";%d" + ansi.SGR, color_code)
+    fmt.eprintf(ansi.CSI + ansi.FG_COLOR_8_BIT + ";%d" + ansi.SGR, color_code)
 }
 
 reset_color :: proc() {
-    fmt.print(ansi.CSI + ansi.RESET + ansi.SGR)
+    fmt.eprint(ansi.CSI + ansi.RESET + ansi.SGR)
 }
 
 hide_cursor :: proc() {
-    fmt.print(ansi.CSI + ansi.DECTCEM_HIDE)
+    fmt.eprint(ansi.CSI + ansi.DECTCEM_HIDE)
 }
 
 show_cursor :: proc() {
-    fmt.print(ansi.CSI + ansi.DECTCEM_SHOW)
+    fmt.eprint(ansi.CSI + ansi.DECTCEM_SHOW)
 }

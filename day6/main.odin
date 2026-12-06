@@ -37,7 +37,7 @@ cell :: proc(connections: Connections, id: int) -> Cell {
 }
 
 
-part1 :: proc(input: string) -> i128 {
+part1 :: proc(input: string) {
     connections := Connections{
         cells = make([dynamic]Cell),
         cell_idx = make(map[int]int),
@@ -130,7 +130,7 @@ part1 :: proc(input: string) -> i128 {
         right_id = next_right_id
     }
 
-    return i128(current.id)
+    fmt.println(current.id)
 }
 
 find_coords_by_id :: proc(grid: [dynamic][dynamic]Cell, id: int) -> (coords: [2]int) {
@@ -145,7 +145,7 @@ find_coords_by_id :: proc(grid: [dynamic][dynamic]Cell, id: int) -> (coords: [2]
     return
 }
 
-part2 :: proc(input: string) -> i128 {
+part2 :: proc(input: string) {
     connections := Connections{
         cells = make([dynamic]Cell),
         cell_idx = make(map[int]int),
@@ -272,5 +272,4 @@ part2 :: proc(input: string) -> i128 {
             break search
         }
     }
-    return -1
 }

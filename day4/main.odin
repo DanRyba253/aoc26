@@ -1,5 +1,6 @@
 package day4
 
+import "core:fmt"
 import "core:slice"
 import "core:strings"
 import "../common"
@@ -42,7 +43,7 @@ instr_count_lower_bound :: proc(line: string) -> (result: int) {
     return
 }
 
-part1 :: proc(input: string) -> i128 {
+part1 :: proc(input: string) {
     input := input
     total_instructions := 0
     next_line: for line in strings.split_lines_iterator(&input) {
@@ -69,10 +70,10 @@ part1 :: proc(input: string) -> i128 {
         }
         total_instructions += len(line)
     }
-    return i128(total_instructions)
+    fmt.println(total_instructions)
 }
 
-part2 :: proc(input: string) -> i128 {
+part2 :: proc(input: string) {
     barcode_arr := make([dynamic]u8)
     input := input
     for line in strings.split_lines_iterator(&input) {
@@ -98,9 +99,10 @@ part2 :: proc(input: string) -> i128 {
                 continue next_instr_count
             }
         }
-        return i128(instr_count)
+        fmt.println(instr_count)
+        return
     }
-    return i128(len(barcode))
+    fmt.println(len(barcode))
 }
 
 
