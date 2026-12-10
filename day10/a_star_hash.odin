@@ -44,11 +44,6 @@ a_star_hash :: proc(
         if k in closed {
             continue
         }
-
-        if entry.g > (best_g[k] or_else max(int)) {
-            continue
-        }
-
         closed[k] = {}
 
         if is_goal(ctx, entry.node) {
