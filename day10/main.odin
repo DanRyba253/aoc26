@@ -219,25 +219,32 @@ neighbours :: proc(group: []Maze, node: Node) -> (it: Iterator) {
 }
 
 iterate_neighbours :: proc(group: []Maze, it: ^Iterator) -> (next: Node, edge_cost: int, ok: bool) {
-    if it.next_dir >= 4 {
-        return
-    }
-    dir := directions[it.next_dir]
-    it.next_dir += 1
-
     next = it.node
     edge_cost = 1
-    ok = true
-
-    for maze, i in group {
-        next_pos := next[i] + dir
-        next_cell := cell_at(maze, next_pos)
-        if next_cell != nil && next_cell.type == .Path {
-            next[i] = next_pos
+    for {
+        if it.next_dir >= 4 {
+            return
         }
-    }
+        dir := directions[it.next_dir]
+        it.next_dir += 1
+    
+        same_node := true
+        for maze, i in group {
+            next_pos := next[i] + dir
+            next_cell := cell_at(maze, next_pos)
+            if next_cell != nil && next_cell.type == .Path {
+                next[i] = next_pos
+                same_node = false
+            }
+        }
 
-    return
+        if same_node {
+            continue
+        }
+
+        ok = true
+        return
+    }
 }
 
 h :: proc(group: []Maze, node: Node) -> int {
