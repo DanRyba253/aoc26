@@ -1,5 +1,6 @@
 package day11
 
+import "core:sort"
 import "core:strconv"
 import "core:strings"
 import "core:fmt"
@@ -28,8 +29,10 @@ part2 :: proc(input: string) {
         append(&instrs, instr)
     }
 
-    buf1 := make([dynamic]Range)
-    buf2 := make([dynamic]Range)
+    buf1 := make(#soa[dynamic]Range)
+    reserve(&buf1, 200000)
+    buf2 := make(#soa[dynamic]Range)
+    reserve(&buf2, 200000)
     old_ranges := &buf1
     new_ranges := &buf2
 
@@ -38,9 +41,7 @@ part2 :: proc(input: string) {
     #reverse for instr in instrs {
         clear(new_ranges)
         for old_range in old_ranges {
-            for new_range in reverse_instr(old_range, instr) {
-                append(new_ranges, new_range)
-            }
+            reverse_instr(old_range, instr, new_ranges)
         }
         merge_ranges(new_ranges)
         old_ranges, new_ranges = new_ranges, old_ranges
@@ -146,10 +147,10 @@ opposite_cond :: proc(cond: Cond) -> (opp: Cond) {
     return
 }
 
-reverse_instr :: proc(range: Range, instr: Instr) -> (res: [dynamic; 2]Range) {
+reverse_instr :: proc(range: Range, instr: Instr, ranges: ^#soa[dynamic]Range) {
     non_passing := passing_subrange(range, opposite_cond(instr.cond))
     if non_passing.length > 0 {
-        append(&res, non_passing)
+        append(ranges, non_passing)
     }
     
     range := range
@@ -160,13 +161,10 @@ reverse_instr :: proc(range: Range, instr: Instr) -> (res: [dynamic; 2]Range) {
         range.start = instr.value - range.start - range.length + 1
     }
 
-
     passing := passing_subrange(range, instr.cond)
     if passing.length > 0 {
-        append(&res, passing)
+        append(ranges, passing)
     }
-
-    return
 }
 
 passing_subrange :: proc(range: Range, cond: Cond) -> (passing: Range) {
@@ -183,46 +181,42 @@ passing_subrange :: proc(range: Range, cond: Cond) -> (passing: Range) {
     return
 }
 
-merge_ranges :: proc(ranges: ^[dynamic]Range) {
+merge_ranges :: proc(ranges: ^#soa[dynamic]Range) {
     n := len(ranges)
     if n <= 1 do return
 
-    sorted := true
-    for i in 1 ..< n {
-        if ranges[i].start < ranges[i-1].start {
-            sorted = false
-            break
+    if !slice.is_sorted(ranges.start[0:len(ranges)]) {
+        ranges_slice := ranges[:]
+        it := sort.Interface{
+            len = proc(it: sort.Interface) -> int {
+                s := (^#soa[]Range)(it.collection)
+                return len(s)
+            },
+            less = proc(it: sort.Interface, i, j: int) -> bool {
+                s := (^#soa[]Range)(it.collection)
+                return s[i].start < s[j].start
+            },
+            swap = proc(it: sort.Interface, i, j: int) {
+                s := (^#soa[]Range)(it.collection)
+                s[i], s[j] = s[j], s[i]
+            },
+            collection = &ranges_slice
         }
+        sort.sort(it)
     }
+    
+    write := 1
 
-    if !sorted {
-        slice.sort_by(ranges[:], proc(a, b: Range) -> bool {
-            return a.start < b.start
-        })
-    }
-
-    write := 0
-    for read in 0 ..< n {
+    for read in 1..<len(ranges) {
         r := ranges[read]
-
-        if write == 0 {
+        last := &ranges[write - 1]
+        if last.start + last.length < r.start {
             ranges[write] = r
             write += 1
             continue
         }
-
-        last := &ranges[write - 1]
-        last_end := last.start + last.length
-        r_end    := r.start + r.length
-
-        if r.start <= last_end {
-            end := max(last_end, r_end)
-            last.length = end - last.start
-        } else {
-            ranges[write] = r
-            write += 1
-        }
+        last.length = r.length + r.start - last.start
     }
-
+    
     resize(ranges, write)
 }
