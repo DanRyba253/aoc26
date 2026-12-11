@@ -8,10 +8,6 @@ Queue_Entry :: struct($Node_T: typeid) {
     node: Node_T,
 }
 
-less :: proc(a, b: Queue_Entry($Node_T)) -> bool {
-    return a.f < b.f
-}
-
 a_star_hash :: proc(
     ctx: $Ctx_T,
     start: $Node_T,
@@ -27,6 +23,10 @@ a_star_hash :: proc(
     closed := make(map[int]struct{})
 
     open: pq.Priority_Queue(Queue_Entry(Node_T))
+
+    less :: proc(a, b: Queue_Entry(Node_T)) -> bool {
+        return a.f < b.f
+    }
 
     pq.init(&open, less, pq.default_swap_proc(Queue_Entry(Node_T)))
     pq.push(&open, { h(ctx, start), 0, start })
