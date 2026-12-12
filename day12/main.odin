@@ -12,11 +12,11 @@ main :: proc() {
 }
 
 part1 :: proc(input: string) {
-    map1 := make(map[u8][Dir_Pair]int)
-    map2 := make(map[u8][Dir_Pair]int)
+    buf1: [256][Dir_Pair]int
+    buf2: [256][Dir_Pair]int
 
-    lengths := &map1
-    new_lengths := &map2
+    lengths := &buf1
+    new_lengths := &buf2
 
     lengths['.'] = [Dir_Pair]int{.Up_Down..=.Right_Left = 1}
     lengths['#'] = [Dir_Pair]int{.Up_Down..=.Right_Left = max(int)}
@@ -24,20 +24,23 @@ part1 :: proc(input: string) {
     rooms := parse_rooms(input)
     
     for room in rooms {
-        new_lengths[room.name] = get_lengths(room.mundane, lengths^)    
+        new_lengths[room.name] = get_lengths(room.mundane, lengths^, 1)    
     }
     lengths, new_lengths = new_lengths, lengths
 
+    h_factor := SIZE
+
     for _ in 0..<8 {
         for room in rooms {
-            new_lengths[room.name] = get_lengths(room.recursive, lengths^)    
+            new_lengths[room.name] = get_lengths(room.recursive, lengths^, h_factor)    
         }
         lengths, new_lengths = new_lengths, lengths
+        h_factor *= SIZE
     }
     
     for room in rooms {
         if room.name != 'T' do continue
-        t_lengths := get_lengths(room.recursive, lengths^)
+        t_lengths := get_lengths(room.recursive, lengths^, h_factor)
         fmt.println(t_lengths[.Right_Left] - 1)
     }
 }
@@ -148,7 +151,8 @@ opposite_dir :: proc(dir: Dir) -> (opp: Dir) {
 
 get_lengths :: proc(
     room: [AREA]u8,
-    prev_lengths: map[u8][Dir_Pair]int,
+    prev_lengths: [256][Dir_Pair]int,
+    h_factor: int,
 ) -> (lengths: [Dir_Pair]int) {
     for dir_pair in Dir_Pair {
         dir1, dir2 := split_dir_pair(dir_pair)
@@ -156,7 +160,8 @@ get_lengths :: proc(
         Ctx :: struct {
             end_pos: [2]int,
             room: [AREA]u8,
-            prev_lengths: map[u8][Dir_Pair]int
+            prev_lengths: [256][Dir_Pair]int,
+            h_factor: int
         }
 
         end_pos: [2]int
@@ -174,7 +179,8 @@ get_lengths :: proc(
         ctx := Ctx{
             end_pos = end_pos,
             room = room,
-            prev_lengths = prev_lengths
+            prev_lengths = prev_lengths,
+            h_factor = h_factor
         }
 
         Node :: struct {
@@ -236,7 +242,7 @@ get_lengths :: proc(
 
         h :: proc(ctx: Ctx, node: Node) -> int {
             vec := ctx.end_pos - node.pos
-            return abs(vec.x) + abs(vec.y)
+            return (abs(vec.x) + abs(vec.y)) * ctx.h_factor
         }
 
         key :: proc(ctx: Ctx, node: Node) -> int {
